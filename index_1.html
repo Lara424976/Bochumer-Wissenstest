@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BOWIT – Der Bochumer Wissenstest · Produktpräsentation</title>
+<!--
+  ============================================================
+  BOWIT – Verkaufspräsentation (Offline-Website, eine Datei)
+  ============================================================
+  START:      Doppelklick auf die Datei · im Browser F11 für Vollbild.
+  STEUERUNG:  Klick auf „Weiter/Zurück“, Pfeiltasten ←/→,
+              Presenter-Klicker (Bild-auf/Bild-ab), Punkte oben rechts.
+              Keine Timer, keine automatischen Abläufe.
+  ANPASSEN:   1) CONFIG (im Skriptbereich am Dateiende): eigener Name.
+              2) QUIZ (ebd.): die 3 Demo-Items.
+              3) FACETTEN (ebd.): fiktive Demo-Quintile.
+  QUELLEN:    Alle Kennwerte aus dem BOWIT-Manual (Hossiep & Schulte,
+              Hogrefe) laut Projektwissen. Demo-Items sind Eigen-
+              kreationen im Stil des BOWIT – keine Originalitems.
+  ============================================================
+-->
+<style>
+  /* ---------- Design-Tokens ---------- */
+  :root{
+    --navy:#0e2038;        /* Diagnostik-Dunkelblau */
+    --navy2:#16345c;
+    --paper:#f6f8fb;       /* heller Slide-Grund */
+    --card:#ffffff;
+    --ink:#182230;
+    --muted:#46586d;
+    --line:#d8e0ea;
+    --amber:#ffb303;       /* Verkaufs-Akzent */
+    --amber-ink:#241a00;
+    --blue:#2e6fae;        /* Faktor ggW */
+    --teal:#128a78;        /* Faktor ntW */
+    --green:#1f8a4c;
+    --green-bg:#e9f6ee;
+    --red:#c0452f;
+    --red-bg:#fbeeec;
+    --shadow:0 12px 34px rgba(14,32,56,.12);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:max(24px,1.25vw);            /* Beamer: Fließtext ≥ 24 px */
+    line-height:1.45;
+    color:var(--ink);
+    background:var(--paper);
+    overflow:hidden;
+  }
+  button{font:inherit;cursor:pointer}
+  strong{font-weight:800}
+
+  /* ---------- Slides ---------- */
+  .slide{
+    position:absolute;inset:0;
+    display:none;
+    padding:6.5vh 5vw 12vh;
+    overflow:auto;
+  }
+  .slide.active{display:flex;flex-direction:column;animation:fadein .35s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    .slide.active{animation:none}
+    .pfill{transition:none !important}
+  }
+  .wrap{width:100%;max-width:1680px;margin:0 auto;display:flex;flex-direction:column;gap:2.2vh;flex:1}
+
+  .slide[data-theme="light"]{
+    background:
+      radial-gradient(rgba(14,32,56,.05) 1.4px, transparent 1.5px) 0 0/34px 34px,
+      var(--paper);
+  }
+  .slide[data-theme="dark"]{
+    background:
+      radial-gradient(rgba(255,255,255,.08) 1.4px, transparent 1.5px) 0 0/34px 34px,
+      radial-gradient(1100px 620px at 18% 8%, #1d3f6a 0%, rgba(29,63,106,0) 60%),
+      linear-gradient(135deg,#0c1c31,#142e51 55%,#0c1c31);
+    color:#fff;
+  }
+  .slide[data-theme="dark"] .muted{color:#b9c6d8}
+  .muted{color:var(--muted)}
+
+  .eyebrow{
+    font-size:max(19px,.95vw);
+    font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--blue);
+  }
+  .slide[data-theme="dark"] .eyebrow{color:var(--amber)}
+  h1{font-size:clamp(64px,6.4vw,124px);line-height:1.02;letter-spacing:-.02em;font-weight:900}
+  h2{font-size:clamp(40px,3.3vw,66px);line-height:1.08;letter-spacing:-.015em;font-weight:900}
+  h3{font-size:clamp(26px,1.6vw,34px);font-weight:800}
+  .lead{font-size:clamp(26px,1.7vw,36px);font-weight:600}
+
+  /* ---------- Bausteine ---------- */
+  .chip{
+    display:inline-flex;align-items:center;gap:.45em;
+    background:var(--card);border:2px solid var(--line);border-radius:999px;
+    padding:.28em .85em;font-size:.86em;font-weight:700;color:var(--ink);
+  }
+  .chip.amber{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+  .chip.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chiprow{display:flex;flex-wrap:wrap;gap:.6em}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:1.1em 1.2em;
+  }
+  .btn{
+    border:0;border-radius:14px;font-weight:800;
+    padding:.55em 1.15em;display:inline-flex;align-items:center;gap:.5em;
+  }
+  .btn-amber{background:var(--amber);color:var(--amber-ink)}
+  .btn-amber:hover{filter:brightness(1.05)}
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-ghost{background:transparent;border:2px solid currentColor;color:inherit}
+  .btn:disabled{opacity:.45;cursor:default}
+
+  .foot-note{font-size:max(19px,.9vw);color:var(--muted)}
+  .slide[data-theme="dark"] .foot-note{color:#a9b8cc}
+
+  .statrow{display:flex;flex-wrap:wrap;gap:1.4em 2.6em}
+  .stat .n{font-size:clamp(40px,2.9vw,58px);font-weight:900;letter-spacing:-.02em;line-height:1}
+  .stat .l{font-size:.88em;color:var(--muted);font-weight:600}
+
+  /* ---------- Hero ---------- */
+  #s-hero .wrap{justify-content:center;gap:3vh}
+  .brandline{display:flex;align-items:center;gap:1.1vw}
+  .brandline svg{width:clamp(84px,6.5vw,128px);height:auto;flex:0 0 auto}
+  .claim{color:var(--amber);font-size:clamp(46px,4.4vw,88px);font-weight:900;letter-spacing:-.02em;line-height:1.05}
+  .hero-sentence{max-width:62ch;font-size:clamp(25px,1.65vw,34px)}
+
+  /* ---------- Problem ---------- */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw}
+  .pcard h3{display:flex;align-items:center;gap:.5em;margin-bottom:.35em}
+  .pcard .ic{width:1.35em;height:1.35em;flex:0 0 auto;color:var(--blue)}
+  .pcard p{font-size:.92em}
+  .bigline{font-size:clamp(28px,2vw,42px);font-weight:800}
+  .bigline .hl{background:linear-gradient(transparent 62%,var(--amber) 62%)}
+
+  /* ---------- Lösung / Facetten ---------- */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.9vw}
+  .tile{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:.55em .8em;box-shadow:var(--shadow);
+    border-top:7px solid var(--blue);
+  }
+  .tile.ntw{border-top-color:var(--teal)}
+  .tile .code{font-weight:900;font-size:1.05em;letter-spacing:.02em}
+  .tile .name{font-size:.72em;color:var(--muted);line-height:1.25}
+  .legend{display:flex;flex-wrap:wrap;gap:1.6em;align-items:center;font-size:.86em}
+  .dot{display:inline-block;width:.85em;height:.85em;border-radius:4px;margin-right:.4em;vertical-align:-2px}
+  .dot.ggw{background:var(--blue)} .dot.ntw{background:var(--teal)}
+
+  /* ---------- Quiz ---------- */
+  .quizgrid{display:grid;grid-template-columns:1.35fr .85fr;gap:2.2vw;align-items:start}
+  .qmeta{display:flex;flex-wrap:wrap;gap:.6em;margin-bottom:.7em}
+  .question{font-size:clamp(30px,2.1vw,44px);font-weight:800;line-height:1.2;margin-bottom:.6em}
+  .answers{display:flex;flex-direction:column;gap:.55em}
+  .ans{
+    display:flex;align-items:center;gap:.7em;text-align:left;width:100%;
+    background:var(--card);border:2.5px solid var(--line);border-radius:16px;
+    padding:.5em .75em;font-weight:600;transition:border-color .15s, background .15s;
+  }
+  .ans:hover{border-color:var(--blue)}
+  .ans .letter{
+    width:1.65em;height:1.65em;border-radius:50%;flex:0 0 auto;
+    background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.9em;
+  }
+  .answers.locked .ans{pointer-events:none}
+  .ans.correct{border-color:var(--green);background:var(--green-bg)}
+  .ans.correct .letter{background:var(--green)}
+  .ans.wrong{border-color:var(--red);background:var(--red-bg)}
+  .ans.wrong .letter{background:var(--red)}
+  .ans.dim{opacity:.55}
+  .feedback{
+    display:none;margin-top:.9em;border-left:8px solid var(--green);
+    background:var(--card);border-radius:12px;box-shadow:var(--shadow);
+    padding:.7em .9em;align-items:center;gap:1em;justify-content:space-between;flex-wrap:wrap;
+  }
+  .feedback.show{display:flex}
+  .feedback.bad{border-left-color:var(--red)}
+  .feedback .verdict{font-weight:900}
+  .qside .card{font-size:.86em}
+  .qside li{margin:.35em 0 .35em 1.1em}
+  .minilink{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:.8em;padding:0}
+
+  /* ---------- Profil ---------- */
+  .profgrid{display:grid;grid-template-columns:1.28fr .82fr;gap:2.4vw;align-items:start}
+  .prow{display:grid;grid-template-columns:minmax(230px,31%) 1fr 5.4em;gap:.9em;align-items:center;margin:.42em 0}
+  .plabel{font-size:.8em;line-height:1.15}
+  .plabel .code{font-weight:900}
+  .plabel .nm{color:var(--muted)}
+  .ptrack{height:1em;background:#e7edf4;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .pfill{height:100%;width:0;border-radius:999px;background:var(--blue);transition:width .9s cubic-bezier(.2,.7,.2,1)}
+  .pfill.ntw{background:var(--teal)}
+  .chart.on .pfill{width:var(--w)}
+  .pval{display:flex;align-items:center;gap:.4em;justify-content:flex-end}
+  .qbadge{font-weight:900;font-size:.85em;min-width:1.5em;text-align:center;opacity:0;transition:opacity .4s .5s}
+  .chart.on .qbadge{opacity:1}
+  .livebadge{
+    font-size:.62em;font-weight:900;background:var(--amber);color:var(--amber-ink);
+    border-radius:999px;padding:.1em .5em;letter-spacing:.05em;display:none;
+  }
+  .prow.live .livebadge{display:inline-block}
+  .prow.live .ptrack{outline:3px solid var(--amber);outline-offset:1.5px}
+  .scalehead{display:grid;grid-template-columns:minmax(230px,31%) 1fr 5.4em;gap:.9em;align-items:end}
+  .scalehead .ticks{display:flex;justify-content:space-between;font-size:.7em;color:var(--muted);font-weight:700;padding:0 .2em}
+  .scalehead .cap{font-size:.7em;color:var(--muted);font-weight:700;text-align:right}
+  .steps{counter-reset:st;display:flex;flex-direction:column;gap:.55em}
+  .steps li{list-style:none;display:flex;gap:.7em;align-items:flex-start;font-size:.86em}
+  .steps li::before{
+    counter-increment:st;content:counter(st);
+    flex:0 0 auto;width:1.6em;height:1.6em;border-radius:50%;
+    background:var(--amber);color:var(--amber-ink);font-weight:900;
+    display:grid;place-items:center;font-size:.95em;margin-top:.1em;
+  }
+  .manualbox{
+    background:var(--navy);color:#fff;border-radius:var(--radius);
+    padding:.9em 1.05em;box-shadow:var(--shadow);font-size:.88em;
+  }
+  .manualbox .t{color:var(--amber);font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:.78em}
+  .manualbox .big{font-size:1.25em;font-weight:800}
+
+  /* ---------- Gütekriterien ---------- */
+  .ribbon{display:flex;flex-wrap:wrap;gap:.8em}
+  .rib{
+    background:var(--navy);color:#fff;border-radius:14px;padding:.45em .95em;
+    display:flex;flex-direction:column;line-height:1.15;box-shadow:var(--shadow);
+  }
+  .rib .n{font-weight:900;font-size:1.25em}
+  .rib .n em{color:var(--amber);font-style:normal}
+  .rib .l{font-size:.68em;color:#b9c6d8;font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.1vw}
+  .gcard h3{display:flex;align-items:center;gap:.5em;margin-bottom:.3em}
+  .gcard .ic{width:1.25em;height:1.25em;color:var(--blue);flex:0 0 auto}
+  .gcard ul{list-style:none;font-size:.83em}
+  .gcard li{padding:.14em 0;border-bottom:1px dashed var(--line)}
+  .gcard li:last-child{border-bottom:0}
+
+  /* ---------- Einsatz & Angebot ---------- */
+  .usegrid{display:grid;grid-template-columns:.95fr 1.25fr;gap:2.2vw;align-items:start}
+  .uselist{list-style:none;display:flex;flex-direction:column;gap:.6em;font-size:.95em}
+  .uselist li{display:flex;gap:.6em;align-items:flex-start}
+  .uselist .ic{width:1.15em;height:1.15em;color:var(--green);flex:0 0 auto;margin-top:.18em}
+  .offers{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
+  .offer{position:relative}
+  .offer .price{font-size:1.35em;font-weight:900}
+  .offer ul{list-style:none;font-size:.8em;margin-top:.4em}
+  .offer li{padding:.16em 0;border-bottom:1px dashed var(--line)}
+  .offer li:last-child{border-bottom:0}
+  .badge-reco{
+    position:absolute;top:-.9em;right:.9em;background:var(--amber);color:var(--amber-ink);
+    font-weight:900;font-size:.7em;border-radius:999px;padding:.25em .8em;letter-spacing:.06em;
+  }
+  .formatstrip{font-size:.84em}
+
+  /* ---------- CTA ---------- */
+  #s-cta .wrap{justify-content:center;gap:3vh}
+  .cta-reveal{display:none;align-items:center;gap:.8em;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.25);border-radius:var(--radius);padding:.8em 1.1em;max-width:46ch}
+  .cta-reveal.show{display:flex;animation:fadein .35s ease}
+  .cta-reveal .ic{width:1.6em;height:1.6em;color:var(--amber);flex:0 0 auto}
+
+  /* ---------- Navigation ---------- */
+  .dots{
+    position:fixed;top:2.4vh;right:2vw;display:flex;gap:.55em;z-index:50;
+  }
+  .dots button{
+    width:15px;height:15px;border-radius:50%;border:2px solid rgba(120,140,165,.9);
+    background:transparent;padding:0;
+  }
+  .dots button.active{background:var(--amber);border-color:var(--amber);transform:scale(1.25)}
+  .controls{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.4vh 2vw;pointer-events:none;
+  }
+  .controls>*{pointer-events:auto}
+  .navbtn{
+    width:60px;height:60px;border-radius:50%;border:0;background:var(--navy);color:#fff;
+    display:grid;place-items:center;box-shadow:var(--shadow);
+  }
+  .navbtn svg{width:26px;height:26px}
+  .navbtn:disabled{opacity:.25}
+  .counter{font-weight:800;font-size:.85em;color:var(--muted);display:flex;gap:1.2em;align-items:center}
+  body[data-theme="dark"] .counter{color:#b9c6d8}
+  body[data-theme="dark"] .navbtn{background:var(--amber);color:var(--amber-ink)}
+
+  @media (max-width:1100px){
+    .grid3,.grid2,.quizgrid,.profgrid,.usegrid,.offers{grid-template-columns:1fr}
+    .tiles{grid-template-columns:repeat(3,1fr)}
+  }
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- ======================= SLIDE 1 · HERO ======================= -->
+<section class="slide" id="s-hero" data-theme="dark" data-title="Start">
+  <div class="wrap">
+    <div class="eyebrow">Produktvorstellung · Modul Differenzielle Diagnostik</div>
+    <div class="brandline">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="2" y="2" width="60" height="60" rx="14" fill="#ffb303"/>
+        <g fill="#0e2038">
+          <rect x="12" y="36" width="8" height="16" rx="2"/>
+          <rect x="24" y="28" width="8" height="24" rx="2"/>
+          <rect x="36" y="20" width="8" height="32" rx="2"/>
+          <rect x="48" y="12" width="8" height="40" rx="2"/>
+        </g>
+      </svg>
+      <div>
+        <h1>BOWIT</h1>
+        <div class="lead muted">Der Bochumer Wissenstest · Hossiep &amp; Schulte · Hogrefe</div>
+      </div>
+    </div>
+    <div class="claim">Schluss mit Bauchgefühl.<br>Wissen wird messbar.</div>
+    <p class="hero-sentence">
+      Das <strong>erste wissenschaftlich fundierte Wissenstestverfahren seit Ende der 1960er-Jahre</strong> –
+      154 Items, 11 Wissensfacetten, zwei Parallelformen, normiert an <strong>2.425 Personen</strong>.
+    </p>
+    <div class="chiprow">
+      <span class="chip amber">Live-Demo in 3 Fragen</span>
+      <span class="chip dark">Powertest – ohne Zeitdruck</span>
+      <span class="chip dark">Papier &amp; PC</span>
+    </div>
+    <p class="foot-note" id="presenterLine">–</p>
+    <p class="foot-note">Kennwerte: BOWIT-Manual (Hossiep &amp; Schulte, Hogrefe) · Demo-Items: Eigenkreationen im Stil des BOWIT.</p>
+  </div>
+</section>
+
+<!-- ======================= SLIDE 2 · PROBLEM ======================= -->
+<section class="slide" id="s-problem" data-theme="light" data-title="Das Problem">
+  <div class="wrap">
+    <div class="eyebrow">01 · Das Problem</div>
+    <h2>Personalauswahl nach Bauchgefühl?</h2>
+    <div class="grid3">
+      <div class="card pcard">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>Gefordert, nicht geprüft</h3>
+        <p>Stellenausschreibungen verlangen fundierte <strong>Allgemeinbildung</strong> – besonders bei Positionen mit viel sozialer Interaktion wie <strong>Vertrieb und Beratung</strong>. Gemessen wird sie im Auswahlprozess kaum.</p>
+      </div>
+      <div class="card pcard">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><path d="M6 20V10m6 10V4m6 16v-8"/></svg>Teure Lücken</h3>
+        <p>Bildungslücken sind für Unternehmen ein <strong>immenser Kostenfaktor</strong> (Barthold, 2001). Wissen gilt zugleich als einer der <strong>wichtigsten Produktionsfaktoren der Zukunft</strong> (Picot &amp; Scheuble, 2000).</p>
+      </div>
+      <div class="card pcard">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a7 7 0 0 1 7 7c0 3-2 4.5-2 7H7c0-2.5-2-4-2-7a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>Alle reden über Wissen</h3>
+        <p><em>Spiegel</em> „Lücken und Leere“ (1994), <em>Focus</em> &amp; <em>Stern</em> (1999), Quizshow-Boom: Das Thema bewegt die Öffentlichkeit – doch der <strong>Eindruck ersetzt keine Diagnostik</strong>.</p>
+      </div>
+    </div>
+    <p class="bigline">Was fehlt: ein <span class="hl">objektives, reliables, valides und normiertes</span> Maß für Allgemeinwissen.</p>
+    <p class="foot-note">Belege: BOWIT-Manual, Kap. 1.3.1 u. 2.3 (Hossiep &amp; Schulte, Hogrefe).</p>
+  </div>
+</section>
+
+<!-- ======================= SLIDE 3 · LÖSUNG ======================= -->
+<section class="slide" id="s-loesung" data-theme="light" data-title="Die Lösung">
+  <div class="wrap">
+    <div class="eyebrow">02 · Die Lösung</div>
+    <h2>BOWIT – Allgemeinwissen, professionell gemessen.</h2>
+    <div class="statrow">
+      <div class="stat"><div class="n">154</div><div class="l">Items (Vollversion)</div></div>
+      <div class="stat"><div class="n">11 × 14</div><div class="l">Facetten × Items je Facette</div></div>
+      <div class="stat"><div class="n">A + B</div><div class="l">zwei Parallelformen</div></div>
+      <div class="stat"><div class="n">45</div><div class="l">Items in der Kurzversion</div></div>
+      <div class="stat"><div class="n">∞</div><div class="l">Powertest ohne Zeitlimit</div></div>
+    </div>
+    <div class="tiles" id="tileGrid"><!-- Kacheln per JS aus FACETTEN --></div>
+    <div class="legend">
+      <span><span class="dot ggw"></span><strong>gesellschafts- &amp; geisteswissenschaftliches Wissen</strong> (7 Facetten)</span>
+      <span><span class="dot ntw"></span><strong>naturwissenschaftlich-technisches Wissen</strong> (4 Facetten)</span>
+      <span class="muted">Faktorenanalyse: 2-Faktoren-Lösung, <strong>64 % Varianzaufklärung</strong></span>
+    </div>
+    <p class="foot-note">Zielgruppe: Studierende, Hochschulabsolventen sowie akademisch vorgebildete Fach- und Führungskräfte – an diesen normiert. · Formate: Papier-Bleistift &amp; Hogrefe TestSystem · Einzel- und Gruppentestung.</p>
+  </div>
+</section>
+
+<!-- ======================= SLIDE 4 · LIVE-QUIZ ======================= -->
+<section class="slide" id="s-quiz" data-theme="light" data-title="Live-Demo">
+  <div class="wrap">
+    <div class="eyebrow">03 · Live-Demo</div>
+    <h2>Testen Sie sich selbst.</h2>
+    <div class="quizgrid">
+      <div>
+        <div class="qmeta" id="qMeta"></div>
+        <div class="question" id="qText"></div>
+        <div class="answers" id="qAnswers"></div>
+        <div class="feedback" id="qFeedback">
+          <div>
+            <div class="verdict" id="qVerdict"></div>
+            <div id="qInfo" style="font-size:.86em"></div>
+          </div>
+          <button class="btn btn-navy" id="qNext">Nächste Frage →</button>
+        </div>
+        <p style="margin-top:.6em"><button class="minilink" id="qReset">Demo zurücksetzen</button></p>
+      </div>
+      <div class="qside">
+        <div class="card">
+          <h3>So fragt der BOWIT</h3>
+          <ul>
+            <li><strong>5 Alternativen</strong>, genau eine richtig – Position per Zufall.</li>
+            <li>E lautet stets: <em>„Keine der zuvor genannten Antworten trifft zu.“</em> → senkt den Rateerfolg.</li>
+            <li>Bewusst <strong>ohne „Ich weiß es nicht“</strong> – vermeidet Ausweichen in Eignungssituationen.</li>
+            <li><strong>Ansteigende Schwierigkeit</strong>, leichte Items als „Eisbrecher“. PC-Version: 25-Sek.-Fenster je Item.</li>
+          </ul>
+        </div>
+        <p class="foot-note" style="margin-top:.7em">Die drei Items sind <strong>eigens erstellte Demonstrationsaufgaben im Stil des BOWIT</strong> aus drei Facetten – aus Urheberrechts- und Testschutzgründen keine Originalitems.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= SLIDE 5 · PROFIL ======================= -->
+<section class="slide" id="s-profil" data-theme="light" data-title="Auswertung">
+  <div class="wrap">
+    <div class="eyebrow">04 · Auswertung</div>
+    <h2>Vom Rohwert zum Profil.</h2>
+    <div class="profgrid">
+      <div>
+        <div style="display:flex;align-items:center;gap:1em;flex-wrap:wrap;margin-bottom:.5em">
+          <button class="btn btn-amber" id="profRun">Auswertung starten</button>
+          <span id="profScore" class="chip">Live-Demo: noch nicht gespielt</span>
+        </div>
+        <div class="scalehead">
+          <div class="cap" style="text-align:left">Facette</div>
+          <div class="ticks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
+          <div class="cap">Quintil</div>
+        </div>
+        <div class="chart" id="profChart"><!-- Zeilen per JS --></div>
+        <div class="legend" style="margin-top:.5em">
+          <span><span class="dot ggw"></span>ggW</span>
+          <span><span class="dot ntw"></span>ntW</span>
+          <span><span class="chip amber" style="font-size:.7em">LIVE</span>&nbsp;aus Ihren Antworten</span>
+          <span class="muted">übrige Balken: fiktive Demo-Werte</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1em">
+        <div class="card">
+          <h3>So wertet der BOWIT aus</h3>
+          <ol class="steps" style="margin-top:.5em">
+            <li><strong>1 Punkt je richtig gelöstem Item</strong> – Durchschreibebogen bzw. automatisch im Hogrefe TestSystem.</li>
+            <li><strong>11 Facettenrohwerte</strong> (je 14 Items) → Summe = <strong>Gesamtwert</strong>.</li>
+            <li><strong>Normvergleich</strong> mit passender Normgruppe: <strong>Prozentrang</strong> für den Gesamtwert, <strong>Quintile</strong> je Facette.</li>
+            <li><strong>95-%-Konfidenzintervall</strong> für eine präzise Interpretation.</li>
+          </ol>
+        </div>
+        <div class="manualbox">
+          <div class="t">Beispiel aus dem Manual</div>
+          <div class="big">Rohwert 92 → Prozentrang 39</div>
+          <div>95-%-KI: Rohwert 83–101 → PR 28–51 (Normgruppe: Gesamtgruppe)</div>
+        </div>
+        <p class="foot-note">Demo: 1 Item je gespielter Facette – das echte Profil basiert auf 154 Items und den Normtabellen des Manuals.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= SLIDE 6 · GÜTEKRITERIEN ======================= -->
+<section class="slide" id="s-guete" data-theme="light" data-title="Gütekriterien">
+  <div class="wrap">
+    <div class="eyebrow">05 · Der Beleg</div>
+    <h2>Belegbar gut: die Gütekriterien.</h2>
+    <div class="ribbon">
+      <div class="rib"><span class="n">α = <em>.95</em></span><span class="l">interne Konsistenz (je Form)</span></div>
+      <div class="rib"><span class="n">r = <em>.96</em></span><span class="l">Retest, 3–6 Monate</span></div>
+      <div class="rib"><span class="n">r = <em>.91</em></span><span class="l">Parallelformen A ↔ B</span></div>
+      <div class="rib"><span class="n">r = <em>.75</em></span><span class="l">Konvergenz: I-S-T 2000 R (Wissen)</span></div>
+      <div class="rib"><span class="n">N = <em>2.425</em></span><span class="l">Normierungsstichprobe</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card gcard">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Objektivität</h3>
+        <ul>
+          <li><strong>Durchführung:</strong> standardisierte, schriftlich fixierte Instruktion</li>
+          <li><strong>Auswertung:</strong> festes Punktschema (Durchschreibebogen / automatisch)</li>
+          <li><strong>Interpretation:</strong> normbasiert über Normtabellen</li>
+        </ul>
+      </div>
+      <div class="card gcard">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Reliabilität</h3>
+        <ul>
+          <li>Cronbachs <strong>α = .95</strong> je Form · Facetten: α = .60–.84</li>
+          <li>Split-half (odd-even): <strong>r = .96</strong></li>
+          <li>Paralleltest A/B: <strong>r = .91</strong> (N = 228) · Retest: <strong>r = .96</strong></li>
+        </ul>
+      </div>
+      <div class="card gcard">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Validität</h3>
+        <ul>
+          <li><strong>Konvergent:</strong> r = .75 / .70 mit dem Wissensmodul des I-S-T 2000 R</li>
+          <li><strong>Diskriminant:</strong> ZVT (Speed) r = .16 / .06, n. s.</li>
+          <li><strong>Kriterien:</strong> Abiturnote r = −.28 / −.29 (Studierende bis −.40) · Studienabschlüsse r = .24 / .23 · Interesse ↔ Facette signifikant</li>
+        </ul>
+      </div>
+      <div class="card gcard">
+        <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><path d="M5 20v-6l4-3 4 2 6-6v13"/></svg>Normierung</h3>
+        <ul>
+          <li><strong>N = 2.425</strong> · M = 97,56 · SD = 24,21 (Eichung 2002–2005)</li>
+          <li>Normgruppen nach <strong>Alter, Geschlecht, Tätigkeit</strong> (u. a. Studierende, Fach- &amp; Führungskräfte)</li>
+          <li>PR &amp; Quintile · STEN, STANINE, T u. a. per Transformationstabelle · KI ausgewiesen</li>
+        </ul>
+      </div>
+    </div>
+    <div class="chiprow">
+      <span class="chip">Papier ≙ PC: Äquivalenz nachgewiesen</span>
+      <span class="chip">2-Faktoren-Struktur · 64 % Varianz</span>
+      <span class="chip">Trennschärfen je Facette ø ≥ .20</span>
+    </div>
+    <p class="foot-note">Alle Werte: BOWIT-Manual, Kap. 3–5 (Hossiep &amp; Schulte, Hogrefe).</p>
+  </div>
+</section>
+
+<!-- ======================= SLIDE 7 · EINSATZ & ANGEBOT ======================= -->
+<section class="slide" id="s-einsatz" data-theme="light" data-title="Einsatz & Angebot">
+  <div class="wrap">
+    <div class="eyebrow">06 · Einsatz &amp; Angebot</div>
+    <h2>Wo der BOWIT für Sie arbeitet.</h2>
+    <div class="usegrid">
+      <ul class="uselist">
+        <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><span><strong>Personalauswahl:</strong> Screening in sequenziellen Verfahren &amp; Baustein im Assessment Center</span></li>
+        <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><span><strong>Personalentwicklung &amp; -platzierung:</strong> Stärkenprofil über 11 Facetten</span></li>
+        <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><span><strong>Berufs- &amp; Laufbahnberatung:</strong> Wissen im Zusammenspiel mit Interessen</span></li>
+        <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg><span><strong>Forschung &amp; Lehre</strong> – daneben Anwendungsfelder in pädagogischer &amp; klinischer Psychologie</span></li>
+      </ul>
+      <div>
+        <div class="offers">
+          <div class="card offer">
+            <div class="price">Kurzversion</div>
+            <div class="muted" style="font-size:.85em;font-weight:700">Das Screening</div>
+            <ul>
+              <li>45 Items · Gesamtwert + 2 Faktorwerte (ggW / ntW)</li>
+              <li>Bearbeitung ca. 20 Min. · inkl. Auswertung 30 Min. einplanen</li>
+              <li>Ideal für große Bewerbergruppen</li>
+              <li>Laut Manual nur für Screeningzwecke*</li>
+            </ul>
+          </div>
+          <div class="card offer">
+            <span class="badge-reco">Empfehlung</span>
+            <div class="price">Vollversion</div>
+            <div class="muted" style="font-size:.85em;font-weight:700">Die Differenzialdiagnostik</div>
+            <ul>
+              <li>154 Items · Gesamtwert + 11 Facettenwerte</li>
+              <li>Bearbeitung ca. 45 Min. · inkl. Auswertung 60 Min. einplanen</li>
+              <li>Profilbogen mit Quintilen, PR &amp; Konfidenzintervall</li>
+              <li>Für Endauswahl, AC, Entwicklung &amp; Beratung</li>
+            </ul>
+          </div>
+        </div>
+        <p class="formatstrip" style="margin-top:.8em"><strong>Formate:</strong> Papier-Bleistift oder Hogrefe TestSystem (PC, automatische Auswertung) · Einzel- oder Gruppentestung (empfohlen 10–15 Personen) · Ergebnisrückmeldung als fester Bestandteil (soziale Validität).</p>
+        <p class="foot-note">* Gesonderte Validierung der Kurzversion steht laut Manual noch aus – für vertiefte Diagnostik stets die Vollversion.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= SLIDE 8 · CTA ======================= -->
+<section class="slide" id="s-cta" data-theme="dark" data-title="Abschluss">
+  <div class="wrap">
+    <div class="eyebrow">07 · Ihr nächster Schritt</div>
+    <h2 style="font-size:clamp(48px,4.6vw,92px)">Messen Sie Wissen –<br>nicht Vermutungen.</h2>
+    <div class="chiprow">
+      <span class="chip dark" style="border:1px solid rgba(255,255,255,.35)">α = .95</span>
+      <span class="chip dark" style="border:1px solid rgba(255,255,255,.35)">Retest r = .96</span>
+      <span class="chip dark" style="border:1px solid rgba(255,255,255,.35)">N = 2.425</span>
+      <span class="chip dark" style="border:1px solid rgba(255,255,255,.35)">11 Facetten · Formen A/B</span>
+    </div>
+    <div>
+      <button class="btn btn-amber" id="ctaBtn" style="font-size:1.1em">Persönliches Angebot anfordern</button>
+    </div>
+    <div class="cta-reveal" id="ctaReveal">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h7"/></svg>
+      <span><strong>Sehr gern.</strong> Ihr persönliches Exemplar ist bereits gedruckt – ich überreiche Ihnen das Handout.</span>
+    </div>
+    <p class="foot-note">BOWIT – Der Bochumer Wissenstest · Hossiep &amp; Schulte · Hogrefe · Vielen Dank – ich freue mich auf Ihre Fragen.</p>
+  </div>
+</section>
+
+<!-- ======================= NAVIGATION ======================= -->
+<nav class="dots" id="dots" aria-label="Foliennavigation"></nav>
+<div class="controls">
+  <button class="navbtn" id="btnPrev" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="counter"><span id="counter">1 / 8</span></div>
+  <button class="navbtn" id="btnNext" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+
+<script>
+"use strict";
+
+/* ================= KONFIGURATION ================= */
+const CONFIG = {
+  presenter: "",                       // ← hier eigenen Namen eintragen, z. B. "Anna Muster"
+  kontext:   "Modul Differenzielle Diagnostik"
+};
+
+/* Demo-Items: EIGENKREATIONEN im Stil des BOWIT (keine Originalitems).
+   richtig = Index 0–4 der korrekten Antwort. */
+const QUIZ = [
+  {
+    facette:"Geschichte/Archäologie", code:"GA", faktor:"ggW", niveau:"Eisbrecher",
+    frage:"In welchem Jahr fiel die Berliner Mauer?",
+    antworten:["1985","1989","1991","1993","Keine der zuvor genannten Antworten trifft zu."],
+    richtig:1,
+    info:"9. November 1989 – leichte Items öffnen den BOWIT, die Schwierigkeit steigt kontinuierlich an."
+  },
+  {
+    facette:"Biologie/Chemie", code:"BC", faktor:"ntW", niveau:"mittel",
+    frage:"Welches chemische Element trägt das Symbol „Fe“?",
+    antworten:["Fluor","Kupfer","Blei","Eisen","Keine der zuvor genannten Antworten trifft zu."],
+    richtig:3,
+    info:"Fe steht für Ferrum, lateinisch für Eisen."
+  },
+  {
+    facette:"Wirtschaft/Recht", code:"WR", faktor:"ggW", niveau:"anspruchsvoller",
+    frage:"Wie hoch ist das gesetzliche Mindeststammkapital einer GmbH in Deutschland?",
+    antworten:["10.000 €","12.500 €","25.000 €","50.000 €","Keine der zuvor genannten Antworten trifft zu."],
+    richtig:2,
+    info:"25.000 € nach § 5 Abs. 1 GmbHG – 12.500 € ist lediglich die Mindesteinzahlung bei Gründung."
+  }
+];
+
+/* 11 Facetten in Manual-Reihenfolge (Tabelle 2).
+   quiz: Index des zugehörigen Demo-Items · demo: fiktives Demo-Quintil. */
+const FACETTEN = [
+  {code:"BK",  name:"Bildende Kunst/Architektur",      faktor:"ggW", demo:3},
+  {code:"BC",  name:"Biologie/Chemie",                 faktor:"ntW", quiz:1},
+  {code:"EBG", name:"Ernährung/Bewegung/Gesundheit",   faktor:"ntW", demo:2},
+  {code:"GV",  name:"Geographie/Verkehr",              faktor:"ggW", demo:4},
+  {code:"GA",  name:"Geschichte/Archäologie",          faktor:"ggW", quiz:0},
+  {code:"GP",  name:"Gesellschaft/Politik",            faktor:"ggW", demo:3},
+  {code:"MP",  name:"Mathematik/Physik",               faktor:"ntW", demo:2},
+  {code:"PR",  name:"Philosophie/Religion",            faktor:"ggW", demo:3},
+  {code:"SL",  name:"Sprache/Literatur",               faktor:"ggW", demo:4},
+  {code:"TE",  name:"Technik/EDV",                     faktor:"ntW", demo:3},
+  {code:"WR",  name:"Wirtschaft/Recht",                faktor:"ggW", quiz:2}
+];
+
+/* ================= FOLIENSTEUERUNG ================= */
+const slides = Array.from(document.querySelectorAll(".slide"));
+const dotsBox = document.getElementById("dots");
+const counter = document.getElementById("counter");
+const btnPrev = document.getElementById("btnPrev");
+const btnNext = document.getElementById("btnNext");
+let cur = 0;
+
+slides.forEach((s, i) => {
+  const d = document.createElement("button");
+  d.title = s.dataset.title || ("Folie " + (i + 1));
+  d.setAttribute("aria-label", d.title);
+  d.addEventListener("click", () => go(i));
+  dotsBox.appendChild(d);
+});
+const dots = Array.from(dotsBox.children);
+
+function go(n) {
+  cur = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle("active", i === cur));
+  dots.forEach((d, i) => d.classList.toggle("active", i === cur));
+  counter.textContent = (cur + 1) + " / " + slides.length;
+  document.body.dataset.theme = slides[cur].dataset.theme || "light";
+  btnPrev.disabled = cur === 0;
+  btnNext.disabled = cur === slides.length - 1;
+  slides[cur].scrollTop = 0;
+}
+btnPrev.addEventListener("click", () => go(cur - 1));
+btnNext.addEventListener("click", () => go(cur + 1));
+
+document.addEventListener("keydown", (e) => {
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key))    { e.preventDefault(); go(cur - 1); }
+  else if (e.key === "Home") { e.preventDefault(); go(0); }
+  else if (e.key === "End")  { e.preventDefault(); go(slides.length - 1); }
+});
+
+/* ================= HERO ================= */
+const pl = document.getElementById("presenterLine");
+if (CONFIG.presenter) {
+  pl.textContent = "Ihr Gegenüber heute: " + CONFIG.presenter + " · " + CONFIG.kontext;
+} else {
+  pl.remove();
+}
+
+/* ================= FACETTEN-KACHELN (Folie 3) ================= */
+const tileGrid = document.getElementById("tileGrid");
+FACETTEN.forEach(f => {
+  const t = document.createElement("div");
+  t.className = "tile" + (f.faktor === "ntW" ? " ntw" : "");
+  t.innerHTML = '<div class="code">' + f.code + '</div><div class="name">' + f.name + '</div>';
+  tileGrid.appendChild(t);
+});
+
+/* ================= LIVE-QUIZ (Folie 4) ================= */
+const LETTERS = ["A", "B", "C", "D", "E"];
+const qMeta = document.getElementById("qMeta");
+const qText = document.getElementById("qText");
+const qAnswers = document.getElementById("qAnswers");
+const qFeedback = document.getElementById("qFeedback");
+const qVerdict = document.getElementById("qVerdict");
+const qInfo = document.getElementById("qInfo");
+const qNext = document.getElementById("qNext");
+const qReset = document.getElementById("qReset");
+
+let qi = 0;
+let results = [null, null, null];   // true/false je Item, null = nicht gespielt
+
+function renderQuiz() {
+  const it = QUIZ[qi];
+  qMeta.innerHTML =
+    '<span class="chip dark">Frage ' + (qi + 1) + " von " + QUIZ.length + "</span>" +
+    '<span class="chip">Facette: ' + it.facette + " (" + it.code + ")</span>" +
+    '<span class="chip">Faktor: ' + it.faktor + "</span>" +
+    '<span class="chip">Schwierigkeit: ' + it.niveau + "</span>";
+  qText.textContent = it.frage;
+  qAnswers.innerHTML = "";
+  qAnswers.classList.remove("locked");
+  qFeedback.classList.remove("show", "bad");
+
+  it.antworten.forEach((a, idx) => {
+    const b = document.createElement("button");
+    b.className = "ans";
+    b.innerHTML = '<span class="letter">' + LETTERS[idx] + "</span><span>" + a + "</span>";
+    b.addEventListener("click", () => answer(idx));
+    qAnswers.appendChild(b);
+  });
+}
+
+function answer(idx) {
+  const it = QUIZ[qi];
+  const ok = idx === it.richtig;
+  results[qi] = ok;
+  qAnswers.classList.add("locked");
+  Array.from(qAnswers.children).forEach((b, i) => {
+    if (i === it.richtig) b.classList.add("correct");
+    else if (i === idx)   b.classList.add("wrong");
+    else                  b.classList.add("dim");
+  });
+  qVerdict.textContent = ok
+    ? "Richtig – 1 Punkt für Facette " + it.code + "."
+    : "Leider nicht – richtig ist " + LETTERS[it.richtig] + ".";
+  qVerdict.style.color = ok ? "var(--green)" : "var(--red)";
+  qInfo.textContent = it.info;
+  qFeedback.classList.toggle("bad", !ok);
+  qNext.textContent = qi < QUIZ.length - 1 ? "Nächste Frage →" : "Zur Auswertung →";
+  qFeedback.classList.add("show");
+}
+
+qNext.addEventListener("click", () => {
+  if (qi < QUIZ.length - 1) { qi++; renderQuiz(); }
+  else { go(slides.indexOf(document.getElementById("s-profil"))); }
+});
+qReset.addEventListener("click", () => { qi = 0; results = [null, null, null]; renderQuiz(); resetProfile(); });
+
+/* ================= WISSENSPROFIL (Folie 5) ================= */
+const profChart = document.getElementById("profChart");
+const profRun = document.getElementById("profRun");
+const profScore = document.getElementById("profScore");
+const rowRefs = [];
+
+FACETTEN.forEach((f, i) => {
+  const row = document.createElement("div");
+  row.className = "prow";
+  row.innerHTML =
+    '<div class="plabel"><span class="code">' + f.code + '</span> · <span class="nm">' + f.name + "</span></div>" +
+    '<div class="ptrack"><div class="pfill' + (f.faktor === "ntW" ? " ntw" : "") + '" style="transition-delay:' + (i * 90) + 'ms"></div></div>' +
+    '<div class="pval"><span class="livebadge">LIVE</span><span class="qbadge">–</span></div>';
+  profChart.appendChild(row);
+  rowRefs.push({ f: f, fill: row.querySelector(".pfill"), badge: row.querySelector(".qbadge"), row: row });
+});
+
+function resetProfile() {
+  profChart.classList.remove("on");
+  rowRefs.forEach(r => { r.row.classList.remove("live"); r.badge.textContent = "–"; });
+  profRun.textContent = "Auswertung starten";
+  profScore.textContent = "Live-Demo: noch nicht gespielt";
+}
+
+function runProfile() {
+  profChart.classList.remove("on");
+  void profChart.offsetWidth;                    // Reflow → Animation neu abspielbar
+  rowRefs.forEach(r => {
+    let v, live = false;
+    if ("quiz" in r.f) {
+      const res = results[r.f.quiz];
+      if (res === null) { v = 3; }               // Fallback, falls Quiz übersprungen
+      else { v = res ? 5 : 2; live = true; }     // richtig → Quintil 5, falsch → Quintil 2
+    } else {
+      v = r.f.demo;
+    }
+    r.fill.style.setProperty("--w", (v / 5 * 100) + "%");
+    r.badge.textContent = v;
+    r.row.classList.toggle("live", live);
+  });
+  profChart.classList.add("on");
+  const played = results.filter(r => r !== null).length;
+  const correct = results.filter(r => r === true).length;
+  profScore.textContent = played === 0
+    ? "Live-Demo übersprungen – alle Werte fiktiv"
+    : "Live-Demo: " + correct + " von " + played + " richtig";
+  profRun.textContent = "Erneut abspielen";
+}
+profRun.addEventListener("click", runProfile);
+
+/* ================= CTA (Folie 8) ================= */
+document.getElementById("ctaBtn").addEventListener("click", () => {
+  document.getElementById("ctaReveal").classList.add("show");
+});
+
+/* ================= START ================= */
+renderQuiz();
+go(0);
+</script>
+</body>
+</html>
